@@ -1,7 +1,7 @@
 {
   "name": "NRW Explorer – Cyprus water utilities",
   "short_name": "NRW Explorer",
-  "description": "Explore SIV, non-revenue water and NRW per km for Cyprus water utilities, with and without the WSI investment plans.",
+  "description": "Explore SIV, non-revenue water and NRW per km for Cyprus water utilities, with and without the TSI local water loss reduction plans.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

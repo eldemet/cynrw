@@ -134,6 +134,7 @@ input[type=range] { width: 100%; accent-color: var(--accent); }
 .verdict { font-size: clamp(1.35rem, 2.2vw, 1.9rem); line-height: 1.25; font-weight: 500; margin: .35rem 0 .9rem; max-width: 46ch; }
 .verdict .num { font-weight: 600; color: var(--plan); }
 .verdict .num.bau { color: var(--ink-2); }
+.verdict .km { font-size: .7em; font-weight: 400; color: var(--ink-2); white-space: nowrap; }
 .facts { color: var(--ink-2); font-size: .875rem; margin: 0 0 1.1rem; max-width: 90ch; }
 .stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; border-top: 2px solid var(--ink); margin: 0 0 1.25rem; }
 .stats div { padding: .6rem 1rem .2rem 0; }
@@ -159,6 +160,8 @@ tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--accent-soft); }
 tbody tr.sel { box-shadow: inset 3px 0 0 var(--plan); }
 tbody tr:last-child td { border-bottom: 0; }
+td .v, td .k { display: block; }
+td .k { font-size: .78rem; color: var(--ink-2); }
 td .below { color: var(--plan); font-weight: 600; }
 
 .method { margin-top: 2.5rem; max-width: 80ch; }

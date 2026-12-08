@@ -200,7 +200,7 @@
     results = {};
     for (const org of D.orgs) {
       const sim = M.simulate(org, st, D, dr);
-      const sum = org.id === state.a ? M.summarize(sim) : summarizeAt(sim, ['PCT0', 'PCT', 'KM', 'NRW0', 'NRW'], ti);
+      const sum = org.id === state.a ? M.summarize(sim) : summarizeAt(sim, ['PCT0', 'PCT', 'KM0', 'KM', 'NRW0', 'NRW'], ti);
       const save = new Float64Array(R);
       for (let r = 1; r <= R; r++) save[r - 1] = sim.out.NRW0[r * sim.Y + ti] - sim.out.NRW[r * sim.Y + ti];
       save.sort();
@@ -246,7 +246,8 @@
     const org = ORG[id], r = results[id], s = r.sum, ti = D.years.indexOf(state.ty), ml = state.view === 'ml';
     const val = m => (ml ? s[m].ml[ti] : s[m].p50[ti]);
     const pct24 = org.nrw / org.siv, withP = val('PCT'), withoutP = val('PCT0');
-    const rng = ml ? '' : t('likelyRange', { lo: fmtPct(s.PCT.p10[ti]), hi: fmtPct(s.PCT.p90[ti]) });
+    const km24 = org.nrw / org.mainsKm, kmTxt = v => `(${fmtInt(v)} ${t('uKm')})`;
+    const rng = ml ? '' : t('likelyRange', { lo: fmtPct(s.PCT.p10[ti]), hi: fmtPct(s.PCT.p90[ti]), klo: fmtInt(s.KM.p10[ti]), khi: fmtInt(s.KM.p90[ti]) });
     const tgtTxt = fmtNum(state.target, state.target % 1 ? 1 : 0);
     const vsT = withP <= state.target / 100 ? t('below', { t: tgtTxt }) : t('above', { t: tgtTxt });
     const ratioTxt = g => (r.pf.total[g] > 0 ? fmtRatio(r.pf.ratio[g]) : t('none'));
@@ -257,7 +258,8 @@
     const unitOf = c => (c.unit ? t(c.unit) : '%');
     sec.innerHTML = `
       <h2>${orgName(id)}</h2>
-      <p class="verdict">${t('verdict', { a: `<span class="num bau">${fmtPct(pct24)}</span>`, b: `<span class="num">${fmtPct(withP)}</span>`, c: `<span class="num bau">${fmtPct(withoutP)}</span>`, ty: state.ty })}</p>
+      <p class="verdict">${t('verdict', { a: `<span class="num bau">${fmtPct(pct24)}</span>`, b: `<span class="num">${fmtPct(withP)}</span>`, c: `<span class="num bau">${fmtPct(withoutP)}</span>`,
+        ka: `<span class="km">${kmTxt(km24)}</span>`, kb: `<span class="km">${kmTxt(val('KM'))}</span>`, kc: `<span class="km">${kmTxt(val('KM0'))}</span>`, ty: state.ty })}</p>
       <p class="facts">${rng}${vsT} ${plan} ${spend}</p>
       <dl class="stats" aria-label="${t('statsAria', { what: ml ? t('mostLikely') : t('medians'), ty: state.ty })}">
         <div><dt>${t('statSiv', { ty: state.ty })}</dt><dd>${fmtM(val('SIV'), 1)} ${t('uMcm')}<small>${t('without', { v: fmtM(val('SIV0'), 1) })}</small></dd></div>
@@ -285,6 +287,11 @@
     const bau = css('--bau'), plan = css('--plan'), ink2 = css('--ink-2'), grid = css('--grid');
     const line0 = sc(ml ? s[c.m0].ml : s[c.m0].p50), line1 = sc(ml ? s[c.m1].ml : s[c.m1].p50);
     const band = { bau: [sc(s[c.m0].p10), sc(s[c.m0].p90)], plan: [sc(s[c.m1].p10), sc(s[c.m1].p90)] };
+    const pair = c.key === 'PCT' ? { m0: 'KM0', m1: 'KM', f: v => `${fmtInt(v)} ${t('uKm')}`, r: (lo, hi) => `${fmtInt(lo)}–${fmtInt(hi)}`, k: 1 }
+               : c.key === 'KM' ? { m0: 'PCT0', m1: 'PCT', f: v => t('pctSiv', { v: fmtNum(v, 1) }), r: (lo, hi) => `${fmtNum(lo, 1)}–${fmtNum(hi, 1)}%`, k: 100 } : null;
+    const pairLine = (m, i) => { if (!pair) return null; const a = s[m];
+      return ml ? `   ${pair.f(a.ml[i] * pair.k)}` : `   ${pair.f(a.p50[i] * pair.k)}  (${pair.r(a.p10[i] * pair.k, a.p90[i] * pair.k)})`; };
+    const withPair = (line, m, i) => { const p = pairLine(m, i); return p ? [line, p] : line; };
     const ds = [
       { label: '_bauHi', data: ml ? [] : band.bau[1], borderWidth: 0, pointRadius: 0, fill: false },
       { label: t('bauRange'), data: ml ? [] : band.bau[0], borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: css('--bau-band'), pointStyle: 'rect' },
@@ -315,8 +322,8 @@
               title: items => String(items[0].label),
               label: item => {
                 const i = item.dataIndex, v = item.parsed.y;
-                if (item.datasetIndex === 4 && !ml) return ` ${t('ttBau')}: ${f(v)}  (${f(band.bau[0][i])}–${f(band.bau[1][i])})`;
-                if (item.datasetIndex === 5 && !ml) return ` ${t('ttPlan')}: ${f(v)}  (${f(band.plan[0][i])}–${f(band.plan[1][i])})`;
+                if (item.datasetIndex === 4) return withPair(ml ? ` ${t('ttBau')}: ${f(v)}` : ` ${t('ttBau')}: ${f(v)}  (${f(band.bau[0][i])}–${f(band.bau[1][i])})`, pair && pair.m0, i);
+                if (item.datasetIndex === 5) return withPair(ml ? ` ${t('ttPlan')}: ${f(v)}` : ` ${t('ttPlan')}: ${f(v)}  (${f(band.plan[0][i])}–${f(band.plan[1][i])})`, pair && pair.m1, i);
                 return ` ${item.dataset.label}: ${f(v)}`;
               },
             },
@@ -332,11 +339,15 @@
       const s = results[o.id].sum, sv = results[o.id].save;
       const g = m => (ml ? s[m].ml[ti] : s[m].p50[ti]);
       const saved = ml ? sv.ml : sv.p50, budget = planTotal(o) * state.budget / 100;
+      const cell = (pct, km, cls = '') => `<span class="v ${cls}">${pct}</span><span class="k">${km} ${t('uKm')}</span>`;
+      const range = ml ? '–' : cell(`${fmtPct(s.PCT.p10[ti])}–${fmtPct(s.PCT.p90[ti])}`, `${fmtInt(s.KM.p10[ti])}–${fmtInt(s.KM.p90[ti])}`);
       return `<tr data-id="${o.id}" class="${o.id === state.a ? 'sel' : ''}" tabindex="0">
-        <td>${orgName(o.id)}</td><td class="n">${fmtPct(o.nrw / o.siv)}</td><td class="n">${fmtPct(g('PCT0'))}</td>
-        <td class="n"><span class="${g('PCT') <= tgt ? 'below' : ''}">${fmtPct(g('PCT'))}</span></td>
-        <td class="n">${ml ? '–' : fmtPct(s.PCT.p10[ti]) + '–' + fmtPct(s.PCT.p90[ti])}</td>
-        <td class="n">${fmtInt(g('KM'))}</td><td class="n">${fmtM(saved)}</td><td class="n">${fmtEur(budget)}</td>
+        <td>${orgName(o.id)}</td>
+        <td class="n">${cell(fmtPct(o.nrw / o.siv), fmtInt(o.nrw / o.mainsKm))}</td>
+        <td class="n">${cell(fmtPct(g('PCT0')), fmtInt(g('KM0')))}</td>
+        <td class="n">${cell(fmtPct(g('PCT')), fmtInt(g('KM')), g('PCT') <= tgt ? 'below' : '')}</td>
+        <td class="n">${range}</td>
+        <td class="n">${fmtM(saved)}</td><td class="n">${fmtEur(budget)}</td>
         <td class="n">${saved > 0 ? t('eur', { v: fmtNum(budget / saved, 1) }) : '–'}</td></tr>`;
     }).join('');
     const tb = $('#allTable tbody'); tb.innerHTML = body;
