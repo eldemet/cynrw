@@ -1,8 +1,9 @@
 /* Offline cache for NRW Explorer. Bump VERSION whenever any file changes. */
-const VERSION = 'nrw-explorer-v1';
-const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'model.js', 'data.js', 'manifest.webmanifest',
+const VERSION = 'nrw-explorer-v3';
+const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'model.js', 'data.js', 'i18n.js', 'manifest.webmanifest',
   'vendor/chart.umd.min.js', 'fonts/ibm-plex-sans-latin-400-normal.woff2', 'fonts/ibm-plex-sans-latin-500-normal.woff2',
-  'fonts/ibm-plex-sans-latin-600-normal.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
+  'fonts/ibm-plex-sans-latin-600-normal.woff2', 'fonts/ibm-plex-sans-greek-400-normal.woff2',
+  'fonts/ibm-plex-sans-greek-500-normal.woff2', 'fonts/ibm-plex-sans-greek-600-normal.woff2', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));

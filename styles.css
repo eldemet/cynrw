@@ -1,6 +1,9 @@
-@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; }
-@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-latin-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-latin-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-latin-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-greek-400-normal.woff2') format('woff2'); font-weight: 400; font-display: swap; unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-greek-500-normal.woff2') format('woff2'); font-weight: 500; font-display: swap; unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
+@font-face { font-family: 'Plex'; src: url('fonts/ibm-plex-sans-greek-600-normal.woff2') format('woff2'); font-weight: 600; font-display: swap; unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF; }
 
 :root {
   color-scheme: light;
@@ -69,6 +72,11 @@ select, input[type=number] {
 }
 select:hover, input[type=number]:hover { border-color: var(--ink-2); }
 .rail-toggle, .rail-close { display: none; }
+.lang { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.lang button { border: 0; background: transparent; padding: .35rem .65rem; cursor: pointer; color: var(--ink-2); font-weight: 500; }
+.lang button + button { border-left: 1px solid var(--line); }
+.lang button[aria-pressed="true"] { background: var(--accent); color: #fff; }
+@media (prefers-color-scheme: dark) { .lang button[aria-pressed="true"] { color: #0F1417; } }
 
 /* Layout */
 .frame { display: grid; grid-template-columns: var(--rail-w) minmax(0, 1fr); min-height: calc(100vh - 70px); }
@@ -150,7 +158,6 @@ td.n, th.n { text-align: right; }
 tbody tr { cursor: pointer; }
 tbody tr:hover { background: var(--accent-soft); }
 tbody tr.sel { box-shadow: inset 3px 0 0 var(--plan); }
-tbody tr.selB { box-shadow: inset 3px 0 0 var(--ink-2); }
 tbody tr:last-child td { border-bottom: 0; }
 td .below { color: var(--plan); font-weight: 600; }
 
@@ -170,6 +177,7 @@ td .below { color: var(--plan); font-weight: 600; }
   .rail.open { transform: none; box-shadow: 0 0 0 100vmax rgba(0,0,0,.35); }
   main { padding: 1.25rem 1rem 3rem; }
   .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stats dd { font-size: 1.02rem; }
   .pick { margin-left: 0; }
   .pick select { min-width: 0; flex: 1 1 10rem; }
 }

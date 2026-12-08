@@ -1,6 +1,6 @@
 # NRW Explorer – Cyprus water utilities
 
-An installable web app (PWA) for exploring system input volume (SIV), non-revenue water (NRW), NRW as a share of SIV and NRW per km of mains, 2024–2042, with and without the WSI investment plans of 10 Cyprus water utilities.
+An installable web app (PWA), in English and Greek, for exploring system input volume (SIV), non-revenue water (NRW), NRW as a share of SIV and NRW per km of mains, 2024–2042, with and without the WSI investment plans of 10 Cyprus water utilities.
 
 Everything runs in the browser. There is no server and no tracking, and it works offline once loaded.
 
@@ -25,12 +25,13 @@ To try it locally first, run `python3 -m http.server` in this folder and open ht
 
 ## Using it
 
-- **Show / compared with**: pick one or two organisations.
+- **EN / ΕΛ**: switch between English and Greek. The app opens in Greek when the browser language is Greek, remembers the choice, and includes it in shared links.
+- **Organisation**: pick the organisation to show.
 - **Plan delivery**: share of the budget delivered, a delay applied to every intervention, and whether spending above the national plan's rate counts.
 - **Demand and deterioration** and **Effect of a full plan**: min / likely / max of each uncertain parameter.
 - **Simulation and target**: show bands or most-likely values only, the number of runs, the target and the target year. **Draw new random runs** changes the random set.
 - **Effect groups** and **National reference plan** (collapsed): change which WSI categories act on which losses, and the national plan used as the reference.
-- **Copy link to this view** gives a URL that reopens the exact settings. **Download results (CSV)** exports every series for the organisations shown.
+- **Copy link to this view** gives a URL that reopens the exact settings. **Download results (CSV)** exports every series for the organisation shown.
 - Select a row in the table to show that organisation.
 
 ## How the numbers are calculated
@@ -70,6 +71,7 @@ For each year t (k = t − 2024), starting from the 2024 water balance:
 | `app.js` | Controls, charts, table, sharing and export |
 | `model.js` | The model (pure functions) |
 | `data.js` | Embedded data |
+| `i18n.js` | All interface text, in English and Greek |
 | `sw.js`, `manifest.webmanifest`, `icons/` | Offline support and installation |
 | `vendor/chart.umd.min.js` | Chart.js 4.6.3 (MIT licence, see `vendor/chart.js-LICENSE.md`) |
 | `fonts/` | IBM Plex Sans (SIL Open Font License, see `fonts/IBM-Plex-OFL-LICENSE.txt`) |
