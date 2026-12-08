@@ -1,4 +1,4 @@
-/* NRW Explorer – user interface. Model in model.js, data in data.js, text in i18n.js. */
+/* Impact estimation of strategic investment plan – user interface. Model in model.js, data in data.js, text in i18n.js. */
 (function () {
   'use strict';
   const D = window.NRW_DATA, M = window.NRWModel, I18N = window.NRW_I18N;

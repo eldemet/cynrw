@@ -1,4 +1,4 @@
-# NRW Explorer – Cyprus water utilities
+# Impact estimation of strategic investment plan
 
 An installable web app (PWA), in English and Greek, for exploring system input volume (SIV), non-revenue water (NRW), NRW as a share of SIV and NRW per km of mains, 2024–2042, with and without the TSI local water loss reduction plans of 10 Cyprus water utilities.
 
@@ -11,7 +11,7 @@ Everything runs in the browser. There is no server and no tracking, and it works
    - drag and drop them in the web interface (Add file → Upload files), or
    - from a terminal:
      ```bash
-     git init && git add . && git commit -m "NRW Explorer"
+     git init && git add . && git commit -m "Initial commit"
      git branch -M main
      git remote add origin https://github.com/<your-account>/nrw-explorer.git
      git push -u origin main
@@ -27,7 +27,7 @@ To try it locally first, run `python3 -m http.server` in this folder and open ht
 
 - **EN / ΕΛ**: switch between English and Greek. The app opens in Greek when the browser language is Greek, remembers the choice, and includes it in shared links.
 - **Organisation**: pick the organisation to show.
-- **Plan delivery**: share of the budget delivered, a delay applied to every intervention, and whether spending above the national plan's rate counts.
+- **Plan delivery**: share of the budget delivered, a delay applied to every intervention, and whether each category's reduction is limited to the national plan's level.
 - **Demand and deterioration** and **Effect of a full plan**: min / likely / max of each uncertain parameter.
 - **Simulation and target**: show bands or most-likely values only, the number of runs, the target and the target year. **Draw new random runs** changes the random set.
 - **Effect groups** and **National reference plan** (collapsed): change which intervention categories act on which losses, and the national plan used as the reference.
@@ -100,7 +100,7 @@ I^{nat}_g = \frac{C^{nat}_g}{U^{nat}_g}
 |---|---|---|
 | $`\beta`$ | Share of plan budget delivered | 100% |
 | $`\delta`$ | Delay applied to every intervention (years) | 0 |
-| cap | Spending above the national intensity earns nothing extra | on |
+| cap | Limit each category's reduction to the national plan's level | on |
 | $`N`$ | Number of random runs | 1,000 |
 | $`\pi^*`$ | Target NRW/SIV | 15% |
 | $`\tau`$ | Target year | 2041 |

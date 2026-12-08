@@ -1,4 +1,4 @@
-/* NRW Explorer – simple intensity-scaled model with Monte Carlo bands.
+/* Impact estimation of strategic investment plan – simple intensity-scaled model with Monte Carlo bands.
  * Pure functions; used by app.js in the browser and by tests in Node. */
 (function (root) {
   'use strict';

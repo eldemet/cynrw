@@ -1,6 +1,6 @@
 {
-  "name": "NRW Explorer – Cyprus water utilities",
-  "short_name": "NRW Explorer",
+  "name": "Impact estimation of strategic investment plan",
+  "short_name": "Plan impact",
   "description": "Explore SIV, non-revenue water and NRW per km for Cyprus water utilities, with and without the TSI local water loss reduction plans.",
   "start_url": "./",
   "scope": "./",

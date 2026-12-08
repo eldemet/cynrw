@@ -1,5 +1,5 @@
-/* Offline cache for NRW Explorer. Bump VERSION whenever any file changes. */
-const VERSION = 'nrw-explorer-v4';
+/* Offline cache for Impact estimation of strategic investment plan. Bump VERSION whenever any file changes. */
+const VERSION = 'nrw-explorer-v5';
 const FILES = ['./', 'index.html', 'styles.css', 'app.js', 'model.js', 'data.js', 'i18n.js', 'manifest.webmanifest',
   'vendor/chart.umd.min.js', 'fonts/ibm-plex-sans-latin-400-normal.woff2', 'fonts/ibm-plex-sans-latin-500-normal.woff2',
   'fonts/ibm-plex-sans-latin-600-normal.woff2', 'fonts/ibm-plex-sans-greek-400-normal.woff2',
