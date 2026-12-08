@@ -28,7 +28,7 @@ To try it locally first, run `python3 -m http.server` in this folder and open ht
 - **EN / ΕΛ**: switch between English and Greek. The app opens in Greek when the browser language is Greek, remembers the choice, and includes it in shared links.
 - **Organisation**: pick the organisation to show.
 - **Plan delivery**: share of the budget delivered, a delay applied to every intervention, and whether each category's reduction is limited to the national plan's level.
-- **Demand and deterioration** and **Effect of a full plan**: min / likely / max of each uncertain parameter.
+- **Demand and deterioration** and **Reduction from a plan at national spending level**: min / likely / max of each uncertain parameter.
 - **Simulation and target**: show bands or most-likely values only, the number of runs, the target and the target year. **Draw new random runs** changes the random set.
 - **Effect groups** and **National reference plan** (collapsed): change which intervention categories act on which losses, and the national plan used as the reference.
 - **Copy link to this view** gives a URL that reopens the exact settings. **Download results (CSV)** exports every series for the organisation shown.
