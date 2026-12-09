@@ -9,7 +9,7 @@
   const KIND = { gB: 'growth', gN: 'growth', dR: 'growth', dA: 'growth', gL: 'growth', H1: 'effect', H2: 'effect', H3: 'effect' };
 
   const DEFAULTS = {
-    a: 'EOA-NIC', budget: 100, delay: 0, cap: true, view: 'bands', runs: 1000, target: 15, ty: 2041, seed: 20261208,
+    a: 'EOA-NIC', budget: 100, delay: 0, cap: true, view: 'bands', runs: 1000, target: 2100, ty: 2041, seed: 20261208,
     params: clone(D.params), groups: clone(D.defaultGroups), national: clone(D.national),
   };
   let state = clone(DEFAULTS);
@@ -49,7 +49,7 @@
     const g = D.codes.map(c => `${c}:${state.groups[c] || 0}`).join(',');
     const n = [1, 2, 3].map(i => `${state.national[i].capex}:${state.national[i].units}`).join(',');
     const q = new URLSearchParams({ lang, a: state.a, bud: state.budget, del: state.delay, cap: state.cap ? 1 : 0, view: state.view,
-      runs: state.runs, tgt: state.target, ty: state.ty, seed: state.seed, p, g, n });
+      runs: state.runs, tkm: state.target, ty: state.ty, seed: state.seed, p, g, n });
     return '#' + q.toString();
   }
   function fromHash() {
@@ -61,7 +61,7 @@
       const num = (k, d, lo, hi) => { const v = Number(q.get(k)); return q.has(k) && isFinite(v) ? Math.min(hi, Math.max(lo, v)) : d; };
       s.budget = num('bud', s.budget, 25, 150); s.delay = num('del', s.delay, 0, 6); s.cap = q.get('cap') !== '0';
       s.view = q.get('view') === 'ml' ? 'ml' : 'bands'; s.runs = [250, 500, 1000, 2000, 5000].includes(+q.get('runs')) ? +q.get('runs') : s.runs;
-      s.target = num('tgt', s.target, 0, 60); s.ty = D.years.includes(+q.get('ty')) ? +q.get('ty') : s.ty; s.seed = num('seed', s.seed, 1, 4294967295);
+      s.target = num('tkm', s.target, 0, 50000); s.ty = D.years.includes(+q.get('ty')) ? +q.get('ty') : s.ty; s.seed = num('seed', s.seed, 1, 4294967295);
       (q.get('p') || '').split(';').forEach(item => {
         const [k, v] = item.split(':'); if (!s.params[k] || !v) return;
         const arr = v.split(',').map(Number); if (arr.length === 3 && arr.every(isFinite)) s.params[k] = arr.map(x => x / 100);
@@ -151,7 +151,7 @@
       const el = e.target;
       if (el.id === 'budget') state.budget = +el.value;
       else if (el.id === 'delay') state.delay = +el.value;
-      else if (el.id === 'target') { const v = Number(el.value); if (isFinite(v) && v >= 0 && v <= 60) state.target = v; }
+      else if (el.id === 'target') { const v = Number(el.value); if (isFinite(v) && v >= 0 && v <= 50000) state.target = v; }
       else if (el.closest('.tri')) { if (!readTri()) { setStatus(t('fixRanges')); return; } }
       else if (el.dataset.f) { const v = Number(el.value); if (isFinite(v) && v > 0) state.national[el.dataset.g][el.dataset.f] = v; }
       updateOutputs(); schedule();
@@ -225,10 +225,10 @@
 
   // ---------- rendering ----------
   const CHARTS = [
-    { key: 'SIV', m0: 'SIV0', m1: 'SIV', title: 'chSiv', unit: 'chUnitMcm', k: 1e-6, d: 1 },
+    { key: 'KM', m0: 'KM0', m1: 'KM', title: 'chKm', unit: 'chUnitKm', k: 1, d: 0, target: true },
+    { key: 'PCT', m0: 'PCT0', m1: 'PCT', title: 'chPct', unit: null, k: 100, d: 1 },
     { key: 'NRW', m0: 'NRW0', m1: 'NRW', title: 'chNrw', unit: 'chUnitMcm', k: 1e-6, d: 2 },
-    { key: 'PCT', m0: 'PCT0', m1: 'PCT', title: 'chPct', unit: null, k: 100, d: 1, target: true },
-    { key: 'KM', m0: 'KM0', m1: 'KM', title: 'chKm', unit: 'chUnitKm', k: 1, d: 0 },
+    { key: 'SIV', m0: 'SIV0', m1: 'SIV', title: 'chSiv', unit: 'chUnitMcm', k: 1e-6, d: 1 },
   ];
   const chartFmt = c => v => (c.key === 'PCT' ? fmtNum(v, 1) + '%' : fmtNum(v, c.d));
   let charts = {};
@@ -245,11 +245,13 @@
   function renderSection(sec, id) {
     const org = ORG[id], r = results[id], s = r.sum, ti = D.years.indexOf(state.ty), ml = state.view === 'ml';
     const val = m => (ml ? s[m].ml[ti] : s[m].p50[ti]);
-    const pct24 = org.nrw / org.siv, withP = val('PCT'), withoutP = val('PCT0');
-    const km24 = org.nrw / org.mainsKm, kmTxt = v => `(${fmtInt(v)} ${t('uKm')})`;
-    const rng = ml ? '' : t('likelyRange', { lo: fmtPct(s.PCT.p10[ti]), hi: fmtPct(s.PCT.p90[ti]), klo: fmtInt(s.KM.p10[ti]), khi: fmtInt(s.KM.p90[ti]) });
-    const tgtTxt = fmtNum(state.target, state.target % 1 ? 1 : 0);
-    const vsT = withP <= state.target / 100 ? t('below', { t: tgtTxt }) : t('above', { t: tgtTxt });
+    const pct24 = org.nrw / org.siv, km24 = org.nrw / org.mainsKm, kmP = val('KM'), kmB = val('KM0');
+    const kmNum = (v, cls) => `<span class="num${cls}">${fmtInt(v)}<span class="u"> ${t('uKm')}</span></span>`;
+    const pctPar = v => `<span class="km">(${v})</span>`;
+    const chg = kmP / km24 - 1, vKey = chg < -0.01 ? 'verdictDown' : chg > 0.01 ? 'verdictUp' : 'verdictFlat';
+    const rng = ml ? '' : t('likelyRange', { lo: fmtNum(s.PCT.p10[ti] * 100, 1), hi: fmtPct(s.PCT.p90[ti]), klo: fmtInt(s.KM.p10[ti]), khi: fmtInt(s.KM.p90[ti]) });
+    const tgtTxt = fmtInt(state.target);
+    const vsT = kmP <= state.target ? t('below', { t: tgtTxt }) : t('above', { t: tgtTxt });
     const ratioTxt = g => (r.pf.total[g] > 0 ? fmtRatio(r.pf.ratio[g]) : t('none'));
     const lcd = ml ? s.LCD.ml[ti] : s.LCD.p50[ti], lcd0 = ml ? s.LCD0.ml[ti] : s.LCD0.p50[ti];
     const plan = t('planInfo', { n: org.interventions, eur: fmtEur(planTotal(org) * state.budget / 100),
@@ -258,13 +260,13 @@
     const unitOf = c => (c.unit ? t(c.unit) : '%');
     sec.innerHTML = `
       <h2>${orgName(id)}</h2>
-      <p class="verdict">${t('verdict', { a: `<span class="num bau">${fmtPct(pct24)}</span>`, b: `<span class="num">${fmtPct(withP)}</span>`, c: `<span class="num bau">${fmtPct(withoutP)}</span>`,
-        ka: `<span class="km">${kmTxt(km24)}</span>`, kb: `<span class="km">${kmTxt(val('KM'))}</span>`, kc: `<span class="km">${kmTxt(val('KM0'))}</span>`, ty: state.ty })}</p>
+      <p class="verdict">${t(vKey, { a: kmNum(km24, ' bau'), b: kmNum(kmP, ''), c: kmNum(kmB, ' bau'),
+        pa: pctPar(t('pctOfSiv', { v: fmtPct(pct24) })), pb: pctPar(fmtPct(val('PCT'))), pc: pctPar(fmtPct(val('PCT0'))), ty: state.ty })}</p>
       <p class="facts">${rng}${vsT} ${plan} ${spend}</p>
       <dl class="stats" aria-label="${t('statsAria', { what: ml ? t('mostLikely') : t('medians'), ty: state.ty })}">
+        <div><dt>${t('statKm', { ty: state.ty })}</dt><dd>${fmtInt(kmP)} ${t('uKm')} <span class="pp">(${t('pctOfSiv', { v: fmtPct(val('PCT')) })})</span><small>${t('without', { v: `${fmtInt(kmB)} (${fmtPct(val('PCT0'))})` })}</small></dd></div>
         <div><dt>${t('statSiv', { ty: state.ty })}</dt><dd>${fmtM(val('SIV'), 1)} ${t('uMcm')}<small>${t('without', { v: fmtM(val('SIV0'), 1) })}</small></dd></div>
         <div><dt>${t('statNrw', { ty: state.ty })}</dt><dd>${fmtM(val('NRW'))} ${t('uMcm')}<small>${t('without', { v: fmtM(val('NRW0')) })}</small></dd></div>
-        <div><dt>${t('statKm', { ty: state.ty })}</dt><dd>${fmtInt(val('KM'))} ${t('uKm')}<small>${t('without', { v: fmtInt(val('KM0')) })}</small></dd></div>
         <div><dt>${t('statLcd', { ty: state.ty })}</dt><dd>${fmtInt(lcd)} ${t('uLday')}<small>${lcd < minLcd2024 ? t('belowLowest', { v: fmtInt(minLcd2024) }) : t('without', { v: fmtInt(lcd0) })}</small></dd></div>
       </dl>
       <div class="charts">${CHARTS.map(c => `<figure class="chart"><figcaption>${t(c.title)} <span>(${unitOf(c)})</span></figcaption><div class="canvas-box"><canvas id="c${c.key}" role="img" aria-label="${t('chartAria', { title: t(c.title), org: orgName(id), y0: D.years[0], y1: D.years[D.years.length - 1] })}"></canvas></div></figure>`).join('')}</div>`;
@@ -287,11 +289,13 @@
     const bau = css('--bau'), plan = css('--plan'), ink2 = css('--ink-2'), grid = css('--grid');
     const line0 = sc(ml ? s[c.m0].ml : s[c.m0].p50), line1 = sc(ml ? s[c.m1].ml : s[c.m1].p50);
     const band = { bau: [sc(s[c.m0].p10), sc(s[c.m0].p90)], plan: [sc(s[c.m1].p10), sc(s[c.m1].p90)] };
-    const pair = c.key === 'PCT' ? { m0: 'KM0', m1: 'KM', f: v => `${fmtInt(v)} ${t('uKm')}`, r: (lo, hi) => `${fmtInt(lo)}–${fmtInt(hi)}`, k: 1 }
-               : c.key === 'KM' ? { m0: 'PCT0', m1: 'PCT', f: v => t('pctSiv', { v: fmtNum(v, 1) }), r: (lo, hi) => `${fmtNum(lo, 1)}–${fmtNum(hi, 1)}%`, k: 100 } : null;
-    const pairLine = (m, i) => { if (!pair) return null; const a = s[m];
-      return ml ? `   ${pair.f(a.ml[i] * pair.k)}` : `   ${pair.f(a.p50[i] * pair.k)}  (${pair.r(a.p10[i] * pair.k, a.p90[i] * pair.k)})`; };
-    const withPair = (line, m, i) => { const p = pairLine(m, i); return p ? [line, p] : line; };
+    const kmPct = c.key === 'KM' || c.key === 'PCT';
+    const kmLines = (lab, mk, mp, i) => {
+      const K = s[mk], P = s[mp], p1 = v => fmtNum(v * 100, 1);
+      if (ml) return [` ${lab}: ${fmtInt(K.ml[i])} ${t('uKm')}`, `   (${t('pctSiv', { v: p1(P.ml[i]) })})`];
+      return [` ${lab}: ${fmtInt(K.p50[i])} ${t('uKm')}  (${fmtInt(K.p10[i])}–${fmtInt(K.p90[i])})`,
+              `   (${t('pctSiv', { v: p1(P.p50[i]) })}, ${p1(P.p10[i])}–${p1(P.p90[i])}%)`];
+    };
     const ds = [
       { label: '_bauHi', data: ml ? [] : band.bau[1], borderWidth: 0, pointRadius: 0, fill: false },
       { label: t('bauRange'), data: ml ? [] : band.bau[0], borderWidth: 0, pointRadius: 0, fill: '-1', backgroundColor: css('--bau-band'), pointStyle: 'rect' },
@@ -300,7 +304,7 @@
       { label: ml ? t('bauMl') : t('bauMed'), data: line0, borderColor: bau, borderDash: [6, 4], borderWidth: 2, pointRadius: 0, fill: false, pointStyle: 'line' },
       { label: ml ? t('planMl') : t('planMed'), data: line1, borderColor: plan, borderWidth: 2.5, pointRadius: 0, pointHoverRadius: 4, fill: false, pointStyle: 'line' },
     ];
-    if (c.target) ds.push({ label: t('targetLine', { t: fmtNum(state.target, state.target % 1 ? 1 : 0) }), data: D.years.map(() => state.target), borderColor: css('--target'), borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0, fill: false, pointStyle: 'line' });
+    if (c.target) ds.push({ label: t('targetLine', { t: fmtInt(state.target) }), data: D.years.map(() => state.target), borderColor: css('--target'), borderDash: [3, 3], borderWidth: 1.2, pointRadius: 0, fill: false, pointStyle: 'line' });
     return new Chart(canvas, {
       type: 'line',
       data: { labels: D.years, datasets: ds },
@@ -322,9 +326,11 @@
               title: items => String(items[0].label),
               label: item => {
                 const i = item.dataIndex, v = item.parsed.y;
-                if (item.datasetIndex === 4) return withPair(ml ? ` ${t('ttBau')}: ${f(v)}` : ` ${t('ttBau')}: ${f(v)}  (${f(band.bau[0][i])}–${f(band.bau[1][i])})`, pair && pair.m0, i);
-                if (item.datasetIndex === 5) return withPair(ml ? ` ${t('ttPlan')}: ${f(v)}` : ` ${t('ttPlan')}: ${f(v)}  (${f(band.plan[0][i])}–${f(band.plan[1][i])})`, pair && pair.m1, i);
-                return ` ${item.dataset.label}: ${f(v)}`;
+                if (kmPct && item.datasetIndex === 4) return kmLines(t('ttBau'), 'KM0', 'PCT0', i);
+                if (kmPct && item.datasetIndex === 5) return kmLines(t('ttPlan'), 'KM', 'PCT', i);
+                if (item.datasetIndex === 4) return ml ? ` ${t('ttBau')}: ${f(v)}` : ` ${t('ttBau')}: ${f(v)}  (${f(band.bau[0][i])}–${f(band.bau[1][i])})`;
+                if (item.datasetIndex === 5) return ml ? ` ${t('ttPlan')}: ${f(v)}` : ` ${t('ttPlan')}: ${f(v)}  (${f(band.plan[0][i])}–${f(band.plan[1][i])})`;
+                return ` ${item.dataset.label}`;
               },
             },
           },
@@ -334,18 +340,18 @@
   }
 
   function renderTable() {
-    const ti = D.years.indexOf(state.ty), ml = state.view === 'ml', tgt = state.target / 100;
+    const ti = D.years.indexOf(state.ty), ml = state.view === 'ml', tgt = state.target;
     const body = D.orgs.map(o => {
       const s = results[o.id].sum, sv = results[o.id].save;
       const g = m => (ml ? s[m].ml[ti] : s[m].p50[ti]);
       const saved = ml ? sv.ml : sv.p50, budget = planTotal(o) * state.budget / 100;
-      const cell = (pct, km, cls = '') => `<span class="v ${cls}">${pct}</span><span class="k">${km} ${t('uKm')}</span>`;
-      const range = ml ? '–' : cell(`${fmtPct(s.PCT.p10[ti])}–${fmtPct(s.PCT.p90[ti])}`, `${fmtInt(s.KM.p10[ti])}–${fmtInt(s.KM.p90[ti])}`);
+      const cell = (km, pct, cls = '') => `<span class="v ${cls}">${km}</span><span class="k">(${t('pctOfSiv', { v: pct })})</span>`;
+      const range = ml ? '–' : cell(`${fmtInt(s.KM.p10[ti])}–${fmtInt(s.KM.p90[ti])}`, `${fmtNum(s.PCT.p10[ti] * 100, 1)}–${fmtPct(s.PCT.p90[ti])}`);
       return `<tr data-id="${o.id}" class="${o.id === state.a ? 'sel' : ''}" tabindex="0">
         <td>${orgName(o.id)}</td>
-        <td class="n">${cell(fmtPct(o.nrw / o.siv), fmtInt(o.nrw / o.mainsKm))}</td>
-        <td class="n">${cell(fmtPct(g('PCT0')), fmtInt(g('KM0')))}</td>
-        <td class="n">${cell(fmtPct(g('PCT')), fmtInt(g('KM')), g('PCT') <= tgt ? 'below' : '')}</td>
+        <td class="n">${cell(fmtInt(o.nrw / o.mainsKm), fmtPct(o.nrw / o.siv))}</td>
+        <td class="n">${cell(fmtInt(g('KM0')), fmtPct(g('PCT0')))}</td>
+        <td class="n">${cell(fmtInt(g('KM')), fmtPct(g('PCT')), g('KM') <= tgt ? 'below' : '')}</td>
         <td class="n">${range}</td>
         <td class="n">${fmtM(saved)}</td><td class="n">${fmtEur(budget)}</td>
         <td class="n">${saved > 0 ? t('eur', { v: fmtNum(budget / saved, 1) }) : '–'}</td></tr>`;
@@ -364,7 +370,7 @@
     const lines = [`# ${t('csvExport')},${new Date().toISOString().slice(0, 10)}`,
       `# ${t('csvSettings', { b: state.budget, d: state.delay, c: state.cap ? t('on') : t('off'), r: state.runs, s: state.seed })}`,
       [...t('csvHead'), ...D.years].join(',')];
-    M.METRICS.forEach(m => ['ml', 'p10', 'p50', 'p90'].forEach(k => {
+    ['KM0', 'KM', 'PCT0', 'PCT', 'SIV0', 'SIV', 'NRW0', 'NRW', 'LCD0', 'LCD'].forEach(m => ['ml', 'p10', 'p50', 'p90'].forEach(k => {
       lines.push([q(orgName(id)), q(names[m]), q(stats[k]), ...Array.from(s[m][k], v => +v.toPrecision(8))].join(','));
     }));
     const blob = new Blob(['﻿' + lines.join('\n')], { type: 'text/csv;charset=utf-8' });

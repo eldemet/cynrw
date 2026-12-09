@@ -32,7 +32,7 @@ To try it locally first, run `python3 -m http.server` in this folder and open ht
 - **Simulation and target**: show bands or most-likely values only, the number of runs, the target and the target year. **Draw new random runs** changes the random set.
 - **Effect groups** and **National reference plan** (collapsed): change which intervention categories act on which losses, and the national plan used as the reference.
 - **Copy link to this view** gives a URL that reopens the exact settings. **Download results (CSV)** exports every series for the organisation shown.
-- Select a row in the table to show that organisation. NRW is always reported both as a share of SIV and per km of mains (m³/km/yr).
+- Select a row in the table to show that organisation. NRW is reported per km of mains (m³/km/yr), with the share of SIV in brackets.
 
 ## Methodology
 
@@ -102,7 +102,7 @@ I^{nat}_g = \frac{C^{nat}_g}{U^{nat}_g}
 | $`\delta`$ | Delay applied to every intervention (years) | 0 |
 | cap | Limit each category's reduction to the national plan's level | on |
 | $`N`$ | Number of random runs | 1,000 |
-| $`\pi^*`$ | Target NRW/SIV | 15% |
+| $`\kappa^*`$ | Target NRW per km of mains | 2,100 m³/km/yr |
 | $`\tau`$ | Target year | 2041 |
 
 ### 4. Plan representation
@@ -218,7 +218,7 @@ CE = \frac{\beta \sum_j C_j}{\tilde{\Delta}}
 
 $`CE`$ is capital per m³/yr of NRW removed in the target year. It is not a cost per m³. Annualising it over an asset life of $`n`$ years at discount rate $`i`$ would multiply it by $`\frac{i}{1 - (1+i)^{-n}}`$; the app does not do this.
 
-**Target check:** the result is reported as below target when $`\pi_\tau \le \pi^*`$.
+**Target check:** the result is reported as below target when $`\kappa_\tau \le \kappa^*`$.
 
 **Plausibility flag:** the app warns when $`\lambda_\tau`$ falls below the lowest real losses per connection in the 2024 data:
 
